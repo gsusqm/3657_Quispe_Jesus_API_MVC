@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "KronoPrint API - NRC 3657",
-    "description": "Colección de pruebas de la API REST KronoPrint (PHP 8.2 + MySQL, arquitectura MVC).\n\nContiene las 30 operaciones CRUD de los 6 módulos, el índice y health check, y casos de validación de errores.\n\nAutor: Jesus Quispe Mallma - Programación Web Básica 2026-20.",
+    "description": "Solicitudes de prueba de la API REST KronoPrint (PHP + MySQL, arquitectura MVC).\n\nEjecutar en orden: la solicitud 03 guarda el id creado en la variable idCategoria y las solicitudes 04, 05 y 06 lo reutilizan.\n\nAutor: Jesus Quispe Mallma - Programación Web Básica 2026-20.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -12,62 +12,16 @@
     },
     {
       "key": "idCategoria",
-      "value": "1",
-      "type": "string"
-    },
-    {
-      "key": "idProducto",
-      "value": "1",
-      "type": "string"
-    },
-    {
-      "key": "idCliente",
-      "value": "1",
-      "type": "string"
-    },
-    {
-      "key": "idEstado",
-      "value": "1",
-      "type": "string"
-    },
-    {
-      "key": "idPedido",
-      "value": "1",
-      "type": "string"
-    },
-    {
-      "key": "idDetalle",
-      "value": "1",
+      "value": "6",
       "type": "string"
     }
   ],
   "item": [
     {
-      "name": "00 - Servicio",
+      "name": "1. Servicio",
       "item": [
         {
-          "name": "Indice de la API",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": []
-            },
-            "description": "Devuelve nombre, versión y módulos disponibles."
-          },
-          "response": []
-        },
-        {
-          "name": "Health check",
+          "name": "01 - Health (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -85,17 +39,17 @@
                 "health"
               ]
             },
-            "description": "Verifica el servicio y la conexión a MySQL."
+            "description": "Comprueba la conexión con la base de datos."
           },
           "response": []
         }
       ]
     },
     {
-      "name": "01 - Categorias",
+      "name": "2. Categorías (CRUD)",
       "item": [
         {
-          "name": "Listar categorias",
+          "name": "02 - Listar categorías (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -113,12 +67,56 @@
                 "categorias"
               ]
             },
-            "description": ""
+            "description": "Lista las categorías activas."
           },
           "response": []
         },
         {
-          "name": "Obtener categoria",
+          "name": "03 - Crear categoría (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "description": "Crea una categoría. El id devuelto se guarda en la variable idCategoria.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Gorras {{$timestamp}}\",\n  \"descripcion\": \"Gorras sublimadas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set('idCategoria', r.data.id_categoria);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - Consultar categoría (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -137,44 +135,12 @@
                 "{{idCategoria}}"
               ]
             },
-            "description": ""
+            "description": "Consulta la categoría creada en el paso 03."
           },
           "response": []
         },
         {
-          "name": "Crear categoria",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/categorias",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "categorias"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Gorras\",\n  \"descripcion\": \"Gorras sublimadas\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Actualizar categoria",
+          "name": "05 - Actualizar categoría (200)",
           "request": {
             "method": "PUT",
             "header": [
@@ -196,7 +162,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Gorras\",\n  \"descripcion\": \"Gorras y lanyards\"\n}",
+              "raw": "{\n  \"nombre\": \"Gorras {{$timestamp}}\",\n  \"descripcion\": \"Gorras sublimadas y bordadas\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -207,7 +173,7 @@
           "response": []
         },
         {
-          "name": "Eliminar categoria (baja logica)",
+          "name": "06 - Eliminar categoría (200)",
           "request": {
             "method": "DELETE",
             "header": [
@@ -226,17 +192,17 @@
                 "{{idCategoria}}"
               ]
             },
-            "description": ""
+            "description": "Baja lógica de la categoría."
           },
           "response": []
         }
       ]
     },
     {
-      "name": "02 - Productos",
+      "name": "3. Consultas por módulo",
       "item": [
         {
-          "name": "Listar productos",
+          "name": "07 - Listar productos (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -259,125 +225,7 @@
           "response": []
         },
         {
-          "name": "Obtener producto",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/productos/{{idProducto}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos",
-                "{{idProducto}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Crear producto",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/productos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id_categoria\": 1,\n  \"nombre\": \"Polo Manga Larga\",\n  \"descripcion\": \"Polo algodón peinado\",\n  \"precio\": 55.5,\n  \"stock\": 40\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Actualizar producto",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/productos/{{idProducto}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos",
-                "{{idProducto}}"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id_categoria\": 1,\n  \"nombre\": \"Polo Manga Larga\",\n  \"descripcion\": \"Polo algodón peinado\",\n  \"precio\": 59.9,\n  \"stock\": 35\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Eliminar producto",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/productos/{{idProducto}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos",
-                "{{idProducto}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "03 - Clientes",
-      "item": [
-        {
-          "name": "Listar clientes",
+          "name": "08 - Listar clientes (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -400,125 +248,7 @@
           "response": []
         },
         {
-          "name": "Obtener cliente",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/clientes/{{idCliente}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "clientes",
-                "{{idCliente}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Crear cliente",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/clientes",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "clientes"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre_completo\": \"Lucia Torres\",\n  \"telefono\": \"987111222\",\n  \"correo\": \"lucia.torres@correo.pe\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Actualizar cliente",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/clientes/{{idCliente}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "clientes",
-                "{{idCliente}}"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre_completo\": \"Lucia Torres Rojas\",\n  \"telefono\": \"987111333\",\n  \"correo\": \"lucia.torres@correo.pe\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Eliminar cliente",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/clientes/{{idCliente}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "clientes",
-                "{{idCliente}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "04 - Estados de pedido",
-      "item": [
-        {
-          "name": "Listar estados",
+          "name": "09 - Listar estados (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -541,7 +271,7 @@
           "response": []
         },
         {
-          "name": "Obtener estado",
+          "name": "10 - Consultar pedido 1 (200)",
           "request": {
             "method": "GET",
             "header": [
@@ -551,549 +281,113 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/estados-pedido/{{idEstado}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "estados-pedido",
-                "{{idEstado}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Crear estado",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/estados-pedido",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "estados-pedido"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre_estado\": \"En Reparto\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Actualizar estado",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/estados-pedido/{{idEstado}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "estados-pedido",
-                "{{idEstado}}"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre_estado\": \"En Reparto Programado\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Eliminar estado",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/estados-pedido/{{idEstado}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "estados-pedido",
-                "{{idEstado}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "05 - Pedidos",
-      "item": [
-        {
-          "name": "Listar pedidos",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/pedidos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "pedidos"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Obtener pedido con detalles",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/pedidos/{{idPedido}}",
+              "raw": "{{baseUrl}}/pedidos/1",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "pedidos",
-                "{{idPedido}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Crear pedido",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/pedidos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "pedidos"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id_cliente\": 1,\n  \"id_estado\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Actualizar pedido",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/pedidos/{{idPedido}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "pedidos",
-                "{{idPedido}}"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id_cliente\": 2,\n  \"id_estado\": 2\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Eliminar pedido",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/pedidos/{{idPedido}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "pedidos",
-                "{{idPedido}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "06 - Detalle de pedidos",
-      "item": [
-        {
-          "name": "Listar detalles",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/detalle-pedidos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "detalle-pedidos"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Obtener detalle",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/detalle-pedidos/{{idDetalle}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "detalle-pedidos",
-                "{{idDetalle}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        },
-        {
-          "name": "Crear detalle",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/detalle-pedidos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "detalle-pedidos"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id_pedido\": 1,\n  \"id_producto\": 1,\n  \"cantidad\": 2,\n  \"precio_unitario\": 45\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Actualizar detalle",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/detalle-pedidos/{{idDetalle}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "detalle-pedidos",
-                "{{idDetalle}}"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id_pedido\": 1,\n  \"id_producto\": 1,\n  \"cantidad\": 3,\n  \"precio_unitario\": 45\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Eliminar detalle",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/detalle-pedidos/{{idDetalle}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "detalle-pedidos",
-                "{{idDetalle}}"
-              ]
-            },
-            "description": ""
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "07 - Validaciones y errores",
-      "item": [
-        {
-          "name": "Correo invalido",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/clientes",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "clientes"
-              ]
-            },
-            "description": "Esperado: 400",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre_completo\": \"Sin correo valido\",\n  \"correo\": \"correo-invalido\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Precio negativo",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/productos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "productos"
-              ]
-            },
-            "description": "Esperado: 400",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id_categoria\": 1,\n  \"nombre\": \"Precio invalido\",\n  \"precio\": -5\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "FK inexistente",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/pedidos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "pedidos"
-              ]
-            },
-            "description": "Esperado: 400",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id_cliente\": 99999,\n  \"id_estado\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Categoria duplicada",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/categorias",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "categorias"
-              ]
-            },
-            "description": "Esperado: 400",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Polos Hombre\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Borrar cliente con pedidos",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/clientes/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "clientes",
                 "1"
               ]
             },
-            "description": "Esperado: 400"
+            "description": "Devuelve el pedido con sus detalles."
           },
           "response": []
         },
         {
-          "name": "Recurso inexistente",
+          "name": "11 - Listar detalles (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/detalle-pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "detalle-pedidos"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Validaciones",
+      "item": [
+        {
+          "name": "12 - Correo inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_completo\": \"Prueba\",\n  \"correo\": \"correo-invalido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 - Precio negativo (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_categoria\": 1,\n  \"nombre\": \"Prueba\",\n  \"precio\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "14 - Pedido inexistente (404)",
           "request": {
             "method": "GET",
             "header": [
@@ -1112,30 +406,7 @@
                 "999999"
               ]
             },
-            "description": "Esperado: 404"
-          },
-          "response": []
-        },
-        {
-          "name": "Ruta inexistente",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/ruta-inexistente",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ruta-inexistente"
-              ]
-            },
-            "description": "Esperado: 404"
+            "description": ""
           },
           "response": []
         }

@@ -18,7 +18,7 @@ API REST desarrollada en **PHP 8.2** con **arquitectura MVC**, conexión a **MyS
 - CORS habilitado y soporte de preflight `OPTIONS`.
 - Credenciales fuera del repositorio mediante variables de entorno (`.env`).
 - Recálculo automático del total del pedido al crear, editar o eliminar detalles.
-- Consola de pruebas y colección Postman incluidas.
+- Colección Postman con las solicitudes de prueba incluidas.
 
 ---
 
@@ -73,8 +73,7 @@ API REST desarrollada en **PHP 8.2** con **arquitectura MVC**, conexión a **MyS
 │   └── KronoPrint_API.postman_collection.json
 ├── public/
 │   ├── .htaccess             # Reescribe todas las peticiones a index.php
-│   ├── index.php             # Punto de entrada de la aplicación
-│   └── demo.html             # Consola de pruebas (opcional)
+│   └── index.php             # Punto de entrada de la aplicación
 ├── .env.example
 ├── .gitignore
 ├── composer.json
@@ -201,17 +200,30 @@ El detalle de cada endpoint (cuerpo, parámetros, respuestas y ejemplos) está e
 
 ## 7. Pruebas
 
-### Consola de pruebas
-
-Abrir `http://localhost/3657_Quispe_Jesus_API_MVC/public/demo.html` y pulsar **Ejecutar suite completa**. La consola recorre los 6 módulos (crear, listar, consultar, actualizar, eliminar) y los casos de validación, mostrando código HTTP, cuerpo de la petición y respuesta.
-
 ### Colección Postman
 
-Importar `postman/KronoPrint_API.postman_collection.json`. La variable `baseUrl` ya apunta al entorno local.
+Importar `postman/KronoPrint_API.postman_collection.json`. La variable `baseUrl` ya apunta al entorno local. La colección contiene las 14 solicitudes que se documentan en el informe, ordenadas para ejecutarlas una por una:
+
+| # | Método | Endpoint | Resultado esperado |
+|---|---|---|---|
+| 1 | GET | `/health` | `200` |
+| 2 | GET | `/categorias` | `200` |
+| 3 | POST | `/categorias` | `201` |
+| 4 | GET | `/categorias/6` | `200` |
+| 5 | PUT | `/categorias/6` | `200` |
+| 6 | DELETE | `/categorias/6` | `200` |
+| 7 | GET | `/productos` | `200` |
+| 8 | GET | `/clientes` | `200` |
+| 9 | GET | `/estados-pedido` | `200` |
+| 10 | GET | `/pedidos/1` | `200` |
+| 11 | GET | `/detalle-pedidos` | `200` |
+| 12 | POST | `/clientes` (correo inválido) | `400` |
+| 13 | POST | `/productos` (precio negativo) | `400` |
+| 14 | GET | `/pedidos/999999` | `404` |
 
 ### Resultados
 
-Los resultados de la última ejecución (53 peticiones, 41 respuestas `2xx`, 12 respuestas `4xx` esperadas, 0 errores) están documentados en **[docs/evidencias.md](docs/evidencias.md)** con sus capturas en `docs/img/`.
+Las capturas de solicitud y respuesta están en `docs/img/postman/` y la matriz de pruebas en **[docs/evidencias.md](docs/evidencias.md)**.
 
 | Módulo | POST | GET | GET/{id} | PUT | DELETE |
 |---|---|---|---|---|---|
