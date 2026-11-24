@@ -66,9 +66,7 @@ API REST desarrollada en **PHP 8.2** con **arquitectura MVC**, conexión a **MyS
 ├── database/
 │   └── kronoprint_db.sql     # Script de creación + datos + SP
 ├── docs/
-│   ├── API.md                # Documentación de endpoints
-│   ├── evidencias.md         # Matriz de pruebas ejecutadas
-│   └── img/                  # Capturas de las pruebas
+│   └── API.md                # Contrato de los 32 endpoints
 ├── postman/
 │   └── KronoPrint_API.postman_collection.json
 ├── public/
@@ -223,7 +221,7 @@ Importar `postman/KronoPrint_API.postman_collection.json`. La variable `baseUrl`
 
 ### Resultados
 
-Las capturas de solicitud y respuesta están en `docs/img/postman/` y la matriz de pruebas en **[docs/evidencias.md](docs/evidencias.md)**.
+Las capturas de solicitud y respuesta están incluidas en el informe entregado (`3657_Quispe_Jesus_API_MVC.docx`); la colección permite reproducir cada prueba.
 
 | Módulo | POST | GET | GET/{id} | PUT | DELETE |
 |---|---|---|---|---|---|
