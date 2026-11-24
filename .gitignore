@@ -1,0 +1,8 @@
+/vendor/
+.env
+.idea/
+.vscode/
+*.log
+Thumbs.db
+.DS_Store
+/public/_preview.pdf

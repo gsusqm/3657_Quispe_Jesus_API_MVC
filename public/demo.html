@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KronoPrint API - Consola de pruebas</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px;
+    background: #0b1220; color: #e2e8f0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+  }
+  header { max-width: 1180px; margin: 0 auto 18px; }
+  h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.3px; }
+  h1 span { color: #38bdf8; }
+  .sub { color: #94a3b8; font-size: 13px; }
+  .chips { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    background: #111c31; border: 1px solid #24344d; color: #cbd5e1;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px;
+    font-family: Consolas, monospace;
+  }
+  .bar {
+    max-width: 1180px; margin: 0 auto 18px; display: flex; gap: 10px;
+    align-items: center; flex-wrap: wrap;
+  }
+  button {
+    background: #0ea5e9; color: #06121f; border: 0; border-radius: 8px;
+    padding: 10px 18px; font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  button.ghost { background: #1e293b; color: #cbd5e1; }
+  .stats { display: flex; gap: 14px; margin-left: auto; }
+  .stat { background: #111c31; border: 1px solid #24344d; border-radius: 8px; padding: 6px 14px; }
+  .stat b { display: block; font-size: 18px; }
+  .stat small { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  main { max-width: 1180px; margin: 0 auto; }
+  .module { margin: 26px 0 10px; display: flex; align-items: baseline; gap: 10px; }
+  .module h2 { margin: 0; font-size: 17px; color: #f1f5f9; }
+  .module .path { font-family: Consolas, monospace; color: #64748b; font-size: 12px; }
+  .listcheck {
+    background: #111c31; border: 1px solid #24344d; border-radius: 8px;
+    padding: 7px 12px; font-family: Consolas, monospace; font-size: 12px;
+    color: #cbd5e1; margin-bottom: 8px;
+  }
+  .card {
+    background: #111c31; border: 1px solid #1e2d45; border-left: 4px solid #334155;
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 8px;
+  }
+  .card.ok { border-left-color: #22c55e; }
+  .card.warn { border-left-color: #f59e0b; }
+  .card.fail { border-left-color: #ef4444; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .method {
+    font-family: Consolas, monospace; font-weight: 700; font-size: 11px;
+    padding: 3px 8px; border-radius: 5px; color: #06121f; letter-spacing: .4px;
+  }
+  .GET { background: #38bdf8; } .POST { background: #4ade80; }
+  .PUT { background: #fbbf24; } .DELETE { background: #f87171; }
+  .url { font-family: Consolas, monospace; font-size: 13px; color: #e2e8f0; }
+  .status {
+    margin-left: auto; font-family: Consolas, monospace; font-weight: 700;
+    font-size: 12px; padding: 3px 10px; border-radius: 999px;
+  }
+  .status.ok { background: #052e1b; color: #4ade80; border: 1px solid #166534; }
+  .status.warn { background: #2c1e04; color: #fbbf24; border: 1px solid #78350f; }
+  .status.fail { background: #2c0b0b; color: #f87171; border: 1px solid #7f1d1d; }
+  .ms { color: #64748b; font-size: 11px; font-family: Consolas, monospace; }
+  .label { color: #64748b; font-size: 10px; text-transform: uppercase; letter-spacing: .6px; margin: 8px 0 3px; }
+  pre {
+    margin: 0; background: #0a1424; border: 1px solid #1b2941; border-radius: 6px;
+    padding: 8px 10px; font-family: Consolas, monospace; font-size: 12px;
+    color: #cbd5e1; max-height: 170px; overflow: auto; white-space: pre-wrap;
+    word-break: break-word;
+  }
+  pre.req { color: #7dd3fc; }
+  .empty { color: #64748b; font-style: italic; }
+  footer { max-width: 1180px; margin: 30px auto 0; color: #475569; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>KronoPrint <span>API</span> &middot; Consola de pruebas</h1>
+  <div class="sub">Ejecución real de la suite CRUD sobre los 6 módulos y los casos de validación.</div>
+  <div class="chips">
+    <span class="chip" id="base">base: ...</span>
+    <span class="chip">MVC &middot; PHP 8.2</span>
+    <span class="chip">MySQL / MariaDB</span>
+    <span class="chip">NRC 3657</span>
+  </div>
+</header>
+
+<div class="bar">
+  <button id="run">Ejecutar suite completa</button>
+  <button id="clear" class="ghost">Limpiar</button>
+  <div class="stats">
+    <div class="stat"><b id="s-total">0</b><small>Peticiones</small></div>
+    <div class="stat"><b id="s-ok" style="color:#4ade80">0</b><small>2xx</small></div>
+    <div class="stat"><b id="s-warn" style="color:#fbbf24">0</b><small>4xx</small></div>
+    <div class="stat"><b id="s-time">0 s</b><small>Duración</small></div>
+  </div>
+</div>
+
+<main id="out"></main>
+
+<footer>
+  Consola de pruebas local. Cada ejecución crea registros temporales y los elimina al finalizar.
+  El módulo de categorías utiliza baja lógica (estado = 0).
+</footer>
+
+<script>
+const suffix = Date.now().toString().slice(-6);
+const apiBase = location.pathname.replace(/[^/]*$/, "") + "api";
+
+document.getElementById("base").textContent = "base: " + apiBase;
+
+let total = 0, ok = 0, warn = 0, failed = 0;
+const t0 = performance.now();
+
+function resetStats() {
+  total = ok = warn = failed = 0;
+  document.getElementById("s-total").textContent = "0";
+  document.getElementById("s-ok").textContent = "0";
+  document.getElementById("s-warn").textContent = "0";
+  document.getElementById("s-time").textContent = "0 s";
+}
+
+async function call(method, path, body) {
+  const started = performance.now();
+  const options = { method, headers: { "Content-Type": "application/json" } };
+  if (body !== undefined) options.body = JSON.stringify(body);
+
+  let status = 0, data = null, error = null;
+  try {
+    const res = await fetch(apiBase + path, options);
+    status = res.status;
+    const text = await res.text();
+    try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  } catch (e) {
+    error = String(e);
+  }
+  return { method, path, body, status, data, error, ms: Math.round(performance.now() - started) };
+}
+
+function render(r, container) {
+  total++;
+  if (r.status >= 200 && r.status < 300) ok++;
+  else if (r.status >= 400 && r.status < 500) warn++;
+  else failed++;
+
+  document.getElementById("s-total").textContent = total;
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-warn").textContent = warn;
+
+  const cls = r.status >= 500 || r.status === 0 ? "fail" : (r.status < 300 ? "ok" : "warn");
+  const card = document.createElement("div");
+  card.className = "card " + cls;
+
+  const row = document.createElement("div");
+  row.className = "row";
+  row.innerHTML = '<span class="method ' + r.method + '">' + r.method + "</span>" +
+    '<span class="url">' + r.path + "</span>" +
+    '<span class="status ' + cls + '">' + (r.status || "ERR") + "</span>" +
+    '<span class="ms">' + r.ms + " ms</span>";
+  card.appendChild(row);
+
+  if (r.body !== undefined) {
+    const l = document.createElement("div"); l.className = "label"; l.textContent = "Request body";
+    const p = document.createElement("pre"); p.className = "req"; p.textContent = JSON.stringify(r.body, null, 2);
+    card.appendChild(l); card.appendChild(p);
+  }
+
+  const l2 = document.createElement("div"); l2.className = "label"; l2.textContent = "Response";
+  const p2 = document.createElement("pre");
+  p2.textContent = r.error ? "Error de red: " + r.error : JSON.stringify(r.data, null, 2);
+  card.appendChild(l2); card.appendChild(p2);
+
+  container.appendChild(card);
+  card.scrollIntoView({ block: "end" });
+}
+
+function moduleBox(title, path) {
+  const wrap = document.createElement("section");
+  const head = document.createElement("div");
+  head.className = "module";
+  head.innerHTML = "<h2>" + title + '</h2><span class="path">' + path + "</span>";
+  wrap.appendChild(head);
+  const body = document.createElement("div");
+  wrap.appendChild(body);
+  document.getElementById("out").appendChild(wrap);
+  return body;
+}
+
+async function listCheck(container, path, label) {
+  const r = await call("GET", path);
+  const n = Array.isArray(r.data && r.data.data) ? r.data.data.length : 0;
+  const div = document.createElement("div");
+  div.className = "listcheck";
+  div.textContent = "GET " + path + "  ->  " + r.status + "  |  " + n + " " + label;
+  container.appendChild(div);
+  total++;
+  if (r.status >= 200 && r.status < 300) ok++;
+  else if (r.status >= 400 && r.status < 500) warn++;
+  else failed++;
+  document.getElementById("s-total").textContent = total;
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-warn").textContent = warn;
+  return r;
+}
+
+async function runSuite() {
+  const btn = document.getElementById("run");
+  btn.disabled = true;
+  document.getElementById("out").innerHTML = "";
+  resetStats();
+  const started = performance.now();
+
+  // 0. Servicio
+  const health = moduleBox("Servicio", "/api y /api/health");
+  render(await call("GET", ""), health);
+  render(await call("GET", "/health"), health);
+
+  // 1. Categorías
+  const cat = moduleBox("1. Categorías", "/api/categorias");
+  await listCheck(cat, "/categorias", "categorías");
+  const c1 = await call("POST", "/categorias", { nombre: "Demo Cat " + suffix, descripcion: "Registro temporal de prueba" });
+  render(c1, cat);
+  const idCat = c1.data && c1.data.data ? c1.data.data.id_categoria : null;
+  if (idCat) {
+    render(await call("GET", "/categorias/" + idCat), cat);
+    render(await call("PUT", "/categorias/" + idCat, { nombre: "Demo Cat " + suffix + " editada", descripcion: "Categoría actualizada" }), cat);
+    render(await call("GET", "/categorias/" + idCat), cat);
+    render(await call("DELETE", "/categorias/" + idCat), cat);
+    render(await call("GET", "/categorias/" + idCat), cat);
+  }
+
+  // 2. Productos
+  const prod = moduleBox("2. Productos", "/api/productos");
+  await listCheck(prod, "/productos", "productos");
+  const p1 = await call("POST", "/productos", { id_categoria: 1, nombre: "Demo Producto " + suffix, descripcion: "Producto temporal", precio: 19.9, stock: 10 });
+  render(p1, prod);
+  const idProd = p1.data && p1.data.data ? p1.data.data.id_producto : null;
+  if (idProd) {
+    render(await call("GET", "/productos/" + idProd), prod);
+    render(await call("PUT", "/productos/" + idProd, { id_categoria: 1, nombre: "Demo Producto " + suffix + " editado", descripcion: "Precio actualizado", precio: 25.5, stock: 8 }), prod);
+    render(await call("GET", "/productos/" + idProd), prod);
+    render(await call("DELETE", "/productos/" + idProd), prod);
+    render(await call("GET", "/productos/" + idProd), prod);
+  }
+
+  // 3. Clientes
+  const cli = moduleBox("3. Clientes", "/api/clientes");
+  await listCheck(cli, "/clientes", "clientes");
+  const cl1 = await call("POST", "/clientes", { nombre_completo: "Cliente Demo " + suffix, telefono: "900000000", correo: "demo" + suffix + "@kronoprint.pe" });
+  render(cl1, cli);
+  const idCli = cl1.data && cl1.data.data ? cl1.data.data.id_cliente : null;
+  if (idCli) {
+    render(await call("GET", "/clientes/" + idCli), cli);
+    render(await call("PUT", "/clientes/" + idCli, { nombre_completo: "Cliente Demo " + suffix + " actualizado", telefono: "911111111", correo: "demo" + suffix + "@kronoprint.pe" }), cli);
+    render(await call("GET", "/clientes/" + idCli), cli);
+    render(await call("DELETE", "/clientes/" + idCli), cli);
+    render(await call("GET", "/clientes/" + idCli), cli);
+  }
+
+  // 4. Estados de pedido
+  const est = moduleBox("4. Estados de pedido", "/api/estados-pedido");
+  await listCheck(est, "/estados-pedido", "estados");
+  const e1 = await call("POST", "/estados-pedido", { nombre_estado: "Demo Estado " + suffix });
+  render(e1, est);
+  const idEst = e1.data && e1.data.data ? e1.data.data.id_estado : null;
+  if (idEst) {
+    render(await call("GET", "/estados-pedido/" + idEst), est);
+    render(await call("PUT", "/estados-pedido/" + idEst, { nombre_estado: "Demo Estado " + suffix + " editado" }), est);
+    render(await call("GET", "/estados-pedido/" + idEst), est);
+    render(await call("DELETE", "/estados-pedido/" + idEst), est);
+    render(await call("GET", "/estados-pedido/" + idEst), est);
+  }
+
+  // 5. Pedidos
+  const ped = moduleBox("5. Pedidos", "/api/pedidos");
+  await listCheck(ped, "/pedidos", "pedidos");
+  const pe1 = await call("POST", "/pedidos", { id_cliente: 1, id_estado: 1 });
+  render(pe1, ped);
+  const idPed = pe1.data && pe1.data.data ? pe1.data.data.id_pedido : null;
+  if (idPed) {
+    render(await call("GET", "/pedidos/" + idPed), ped);
+    render(await call("PUT", "/pedidos/" + idPed, { id_cliente: 2, id_estado: 2 }), ped);
+    render(await call("GET", "/pedidos/" + idPed), ped);
+    render(await call("DELETE", "/pedidos/" + idPed), ped);
+    render(await call("GET", "/pedidos/" + idPed), ped);
+  }
+
+  // 6. Detalle de pedidos (incluye recálculo del total)
+  const det = moduleBox("6. Detalle de pedidos", "/api/detalle-pedidos");
+  await listCheck(det, "/detalle-pedidos", "detalles");
+  const tmpPed = await call("POST", "/pedidos", { id_cliente: 1, id_estado: 1 });
+  render(tmpPed, det);
+  const pid = tmpPed.data && tmpPed.data.data ? tmpPed.data.data.id_pedido : null;
+  if (pid) {
+    const d1 = await call("POST", "/detalle-pedidos", { id_pedido: pid, id_producto: 1, cantidad: 2, precio_unitario: 45 });
+    render(d1, det);
+    const idd = d1.data && d1.data.data ? d1.data.data.id_detalle : null;
+    if (idd) {
+      render(await call("GET", "/detalle-pedidos/" + idd), det);
+      render(await call("PUT", "/detalle-pedidos/" + idd, { id_pedido: pid, id_producto: 1, cantidad: 3, precio_unitario: 45 }), det);
+      render(await call("GET", "/pedidos/" + pid), det);
+      render(await call("DELETE", "/detalle-pedidos/" + idd), det);
+      render(await call("GET", "/pedidos/" + pid), det);
+    }
+    render(await call("DELETE", "/pedidos/" + pid), det);
+  }
+
+  // 7. Validaciones y manejo de errores
+  const val = moduleBox("7. Validaciones y errores", "HTTP 400 / 404");
+  render(await call("POST", "/clientes", { nombre_completo: "Sin correo válido", correo: "correo-invalido" }), val);
+  render(await call("POST", "/productos", { id_categoria: 1, nombre: "Precio inválido", precio: -5 }), val);
+  render(await call("POST", "/pedidos", { id_cliente: 99999, id_estado: 1 }), val);
+  render(await call("POST", "/categorias", { nombre: "Polos Hombre" }), val);
+  render(await call("DELETE", "/clientes/1"), val);
+  render(await call("GET", "/pedidos/999999"), val);
+  render(await call("GET", "/ruta-inexistente"), val);
+
+  const secs = ((performance.now() - started) / 1000).toFixed(1);
+  document.getElementById("s-time").textContent = secs + " s";
+
+  const summary = document.createElement("div");
+  summary.className = "listcheck";
+  summary.style.marginTop = "18px";
+  summary.textContent = "RESULTADO: " + total + " peticiones | " + ok + " respuestas 2xx | " + warn + " respuestas 4xx | " + failed + " errores | " + secs + " s";
+  document.getElementById("out").appendChild(summary);
+  btn.disabled = false;
+}
+
+document.getElementById("run").addEventListener("click", runSuite);
+document.getElementById("clear").addEventListener("click", () => {
+  document.getElementById("out").innerHTML = "";
+  resetStats();
+});
+
+runSuite();
+</script>
+</body>
+</html>

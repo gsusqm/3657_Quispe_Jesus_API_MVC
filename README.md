@@ -1,0 +1,273 @@
+# KronoPrint API · Arquitectura MVC
+
+API REST desarrollada en **PHP 8.2** con **arquitectura MVC**, conexión a **MySQL/MariaDB** mediante **PDO** y respuestas en **JSON**. Implementa los **6 módulos CRUD** (30 endpoints) del modelo de datos de KronoPrint, sistema administrativo de una imprenta de sublimación y DTF.
+
+**Curso:** Programación Web Básica (2026-20) · **NRC:** 3657 · **Estudiante:** Jesus Quispe Mallma
+
+---
+
+## 1. Características
+
+- Separación estricta de responsabilidades: **Modelos**, **Controladores**, **Rutas**, **Core** y **Configuración**.
+- **30 endpoints** REST: `GET`, `GET /{id}`, `POST`, `PUT` y `DELETE` por cada una de las 6 tablas principales.
+- Conexión PDO con consultas preparadas y parámetros vinculados (previene inyección SQL).
+- Validación de campos obligatorios, tipos numéricos y formato de correo.
+- Códigos HTTP coherentes: `200`, `201`, `400`, `404`, `500`.
+- Manejo de errores de integridad referencial (FK, duplicados) con mensajes en español.
+- Respuestas JSON homogéneas (`success`, `message`, `data`).
+- CORS habilitado y soporte de preflight `OPTIONS`.
+- Credenciales fuera del repositorio mediante variables de entorno (`.env`).
+- Recálculo automático del total del pedido al crear, editar o eliminar detalles.
+- Consola de pruebas y colección Postman incluidas.
+
+---
+
+## 2. Tecnologías
+
+| Componente | Versión |
+|---|---|
+| PHP | 8.2 |
+| MySQL / MariaDB | 8.0 / 10.4 |
+| Apache (XAMPP) | 2.4 con `mod_rewrite` |
+| Composer | 2.x (solo autoload PSR-4) |
+| PDO | Extensión `pdo_mysql` |
+
+---
+
+## 3. Estructura del proyecto
+
+```
+3657_Quispe_Jesus_API_MVC/
+├── app/
+│   ├── Controllers/          # Procesan la petición y construyen la respuesta
+│   │   ├── CategoriaController.php
+│   │   ├── ClienteController.php
+│   │   ├── DetallePedidoController.php
+│   │   ├── EstadoPedidoController.php
+│   │   ├── PedidoController.php
+│   │   └── ProductoController.php
+│   ├── Models/               # Consultas SQL y acceso a datos
+│   │   ├── Categoria.php
+│   │   ├── Cliente.php
+│   │   ├── DetallePedido.php
+│   │   ├── EstadoPedido.php
+│   │   ├── Pedido.php
+│   │   └── Producto.php
+│   └── Middleware/
+│       └── CorsMiddleware.php
+├── config/
+│   └── Database.php          # Conexión PDO con datos desde .env
+├── core/
+│   ├── Request.php           # Lectura del cuerpo JSON
+│   ├── Response.php          # Respuestas JSON estandarizadas
+│   └── Router.php            # Registro y despacho de rutas
+├── routes/
+│   └── api.php               # Definición de los 30 endpoints
+├── database/
+│   └── kronoprint_db.sql     # Script de creación + datos + SP
+├── docs/
+│   ├── API.md                # Documentación de endpoints
+│   ├── evidencias.md         # Matriz de pruebas ejecutadas
+│   └── img/                  # Capturas de las pruebas
+├── postman/
+│   └── KronoPrint_API.postman_collection.json
+├── public/
+│   ├── .htaccess             # Reescribe todas las peticiones a index.php
+│   ├── index.php             # Punto de entrada de la aplicación
+│   └── demo.html             # Consola de pruebas (opcional)
+├── .env.example
+├── .gitignore
+├── composer.json
+└── composer.lock
+```
+
+### Flujo de una petición
+
+```
+Cliente (Postman / navegador)
+        │  HTTP + JSON
+        ▼
+public/.htaccess ──► public/index.php  (CORS + conexión PDO + Router)
+        │
+        ▼
+routes/api.php  ──► Router::dispatch() ──► Controlador
+                                              │
+                                              ▼
+                                            Modelo (PDO)
+                                              │
+                                              ▼
+                                          MySQL: kronoprint_db
+                                              │
+                                              ▼
+                                    Response::success() / error()
+                                              │
+                                              ▼
+                                        JSON + código HTTP
+```
+
+---
+
+## 4. Requisitos
+
+- XAMPP con **Apache**, **PHP 8.1+** y **MySQL/MariaDB** iniciados.
+- `mod_rewrite` habilitado en Apache.
+- Composer (opcional si se conserva la carpeta `vendor/`).
+
+---
+
+## 5. Instalación
+
+1. **Ubicar el proyecto** en el directorio web de XAMPP:
+   ```
+   E:\XAMP\htdocs\3657_Quispe_Jesus_API_MVC
+   ```
+
+2. **Crear la base de datos** importando el script:
+   ```bash
+   mysql -u root -p < database/kronoprint_db.sql
+   ```
+   O desde phpMyAdmin: *Importar* → `database/kronoprint_db.sql`.
+
+3. **Configurar las credenciales**. Copiar `.env.example` a `.env` y ajustar:
+   ```ini
+   DB_HOST=localhost
+   DB_NAME=kronoprint_db
+   DB_USER=root
+   DB_PASS=
+   ```
+
+4. **Generar el autoloader** (si no existe `vendor/`):
+   ```bash
+   composer install
+   ```
+
+5. **Verificar** que Apache y MySQL estén activos y abrir:
+   ```
+   http://localhost/3657_Quispe_Jesus_API_MVC/public/api/health
+   ```
+
+---
+
+## 6. Endpoints
+
+URL base: `http://localhost/3657_Quispe_Jesus_API_MVC/public/api`
+
+| Módulo | Recurso | Operaciones |
+|---|---|---|
+| Categorías | `/categorias` | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Productos | `/productos` | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Clientes | `/clientes` | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Estados de pedido | `/estados-pedido` | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Pedidos | `/pedidos` | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+| Detalle de pedidos | `/detalle-pedidos` | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}` |
+
+Además:
+
+| Endpoint | Descripción |
+|---|---|
+| `GET /api` | Índice de la API y módulos disponibles |
+| `GET /api/health` | Estado del servicio y de la conexión a la base de datos |
+
+El detalle de cada endpoint (cuerpo, parámetros, respuestas y ejemplos) está en **[docs/API.md](docs/API.md)**.
+
+### Formato de respuesta
+
+```json
+{
+  "success": true,
+  "message": "Productos obtenidos correctamente",
+  "data": [ ]
+}
+```
+
+```json
+{
+  "success": false,
+  "message": "Producto no encontrado"
+}
+```
+
+### Códigos HTTP utilizados
+
+| Código | Uso |
+|---|---|
+| `200` | Consulta, actualización o eliminación correcta |
+| `201` | Recurso creado correctamente |
+| `400` | Datos inválidos, campos obligatorios ausentes, duplicados o FK inexistente |
+| `404` | Recurso o ruta no encontrada |
+| `500` | Error interno o de conexión con la base de datos |
+
+---
+
+## 7. Pruebas
+
+### Consola de pruebas
+
+Abrir `http://localhost/3657_Quispe_Jesus_API_MVC/public/demo.html` y pulsar **Ejecutar suite completa**. La consola recorre los 6 módulos (crear, listar, consultar, actualizar, eliminar) y los casos de validación, mostrando código HTTP, cuerpo de la petición y respuesta.
+
+### Colección Postman
+
+Importar `postman/KronoPrint_API.postman_collection.json`. La variable `baseUrl` ya apunta al entorno local.
+
+### Resultados
+
+Los resultados de la última ejecución (53 peticiones, 41 respuestas `2xx`, 12 respuestas `4xx` esperadas, 0 errores) están documentados en **[docs/evidencias.md](docs/evidencias.md)** con sus capturas en `docs/img/`.
+
+| Módulo | POST | GET | GET/{id} | PUT | DELETE |
+|---|---|---|---|---|---|
+| Categorías | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Productos | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Clientes | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Estados de pedido | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Pedidos | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Detalle de pedidos | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+---
+
+## 8. Modelo de datos
+
+| Tabla | Descripción |
+|---|---|
+| `categorias` | Líneas de producto. Baja lógica mediante `estado`. |
+| `productos` | Catálogo con precio, stock y FK a categoría. |
+| `clientes` | Datos de contacto; correo único. |
+| `estados_pedido` | Catálogo de estados del pedido. |
+| `pedidos` | Cabecera del pedido con cliente, estado, fecha y total. |
+| `detalle_pedidos` | Líneas del pedido; `subtotal` es columna generada. |
+
+Relaciones:
+
+```
+categorias 1 ─── N productos
+clientes   1 ─── N pedidos
+estados_pedido 1 ─── N pedidos
+pedidos    1 ─── N detalle_pedidos   (ON DELETE CASCADE)
+productos  1 ─── N detalle_pedidos
+```
+
+Reglas destacadas:
+
+- `detalle_pedidos.subtotal` es `GENERATED ALWAYS AS (cantidad * precio_unitario) STORED`.
+- `ON DELETE CASCADE` de `detalle_pedidos` hacia `pedidos`.
+- `CHECK` en `precio`, `stock`, `cantidad`, `precio_unitario` y `total`.
+- El total del pedido se recalcula desde sus detalles.
+- `sp_obtener_historial_cliente` devuelve el historial de compras de un cliente.
+
+---
+
+## 9. Seguridad
+
+- El archivo `.env` está en `.gitignore`; el repositorio solo incluye `.env.example`.
+- Las consultas usan sentencias preparadas con parámetros vinculados.
+- Los mensajes de error no exponen rutas, credenciales ni trazas de la base de datos.
+- `vendor/` no se versiona; se regenera con `composer install`.
+
+---
+
+## 10. Autor
+
+**Jesus Quispe Mallma**
+Curso: Programación Web Básica · NRC 3657 · Periodo 2026-20
+Correo: 47092631@mail.isil.pe
+
+Proyecto académico desarrollado para el Proceso de Aprendizaje 4.
