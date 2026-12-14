@@ -156,6 +156,27 @@ CREATE TABLE detalle_pedidos (
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci;
 
+-- =====================================================================
+-- 7. USUARIOS DEL PANEL ADMINISTRATIVO
+--    Se utiliza únicamente para validar el inicio de sesión (login).
+-- =====================================================================
+
+CREATE TABLE usuarios (
+    id_usuario     INT          NOT NULL AUTO_INCREMENT,
+    nombres        VARCHAR(100) NOT NULL,
+    apellidos      VARCHAR(100) NOT NULL,
+    email          VARCHAR(150) NOT NULL,
+    password_hash  VARCHAR(255) NOT NULL,
+    rol            VARCHAR(20)  NOT NULL DEFAULT 'Admin',
+    estado         TINYINT(1)   NOT NULL DEFAULT 1,
+    fecha_creacion DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id_usuario),
+    UNIQUE KEY uk_usuarios_email (email)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- =====================================================================
@@ -203,6 +224,11 @@ INSERT INTO detalle_pedidos (id_detalle, id_pedido, id_producto, cantidad, preci
 (4, 4, 3, 1, 89.00),
 (5, 1, 5, 2, 15.00),
 (6, 3, 6, 1, 30.00);
+
+-- Usuario de demostración para el panel administrativo
+-- Correo: admin@kronoprint.pe  |  Contraseña: KronoPrint2026
+INSERT INTO usuarios (id_usuario, nombres, apellidos, email, password_hash, rol) VALUES
+(1, 'Jesus', 'Quispe Mallma', 'admin@kronoprint.pe', '$2y$10$oDru9xFiTyiKLy96e13JF.CFJDmUbbh4nHavTcXcpTOU9zv7jRVf6', 'Admin');
 
 -- =====================================================================
 -- PROCEDIMIENTO ALMACENADO

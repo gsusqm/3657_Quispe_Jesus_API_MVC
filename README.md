@@ -1,6 +1,6 @@
 # KronoPrint API · Arquitectura MVC
 
-API REST desarrollada en **PHP 8.2** con **arquitectura MVC**, conexión a **MySQL/MariaDB** mediante **PDO** y respuestas en **JSON**. Implementa los **6 módulos CRUD** (30 endpoints) del modelo de datos de KronoPrint, sistema administrativo de una imprenta de sublimación y DTF.
+API REST desarrollada en **PHP 8.2** con **arquitectura MVC**, conexión a **MySQL/MariaDB** mediante **PDO** y respuestas en **JSON**. Implementa los **6 módulos CRUD** (30 endpoints) del modelo de datos de KronoPrint, sistema administrativo de una imprenta de sublimación y DTF. Incluye además una **interfaz web** con login por sesión y dashboard administrativo que consume la API (Escenario B).
 
 **Curso:** Programación Web Básica (2026-20) · **NRC:** 3657 · **Estudiante:** Jesus Quispe Mallma
 
@@ -19,6 +19,7 @@ API REST desarrollada en **PHP 8.2** con **arquitectura MVC**, conexión a **MyS
 - Credenciales fuera del repositorio mediante variables de entorno (`.env`).
 - Recálculo automático del total del pedido al crear, editar o eliminar detalles.
 - Colección Postman con las solicitudes de prueba incluidas.
+- **Interfaz web**: portada, login con sesión, dashboard con métricas reales y CRUD de productos desde el navegador.
 
 ---
 
@@ -40,20 +41,30 @@ API REST desarrollada en **PHP 8.2** con **arquitectura MVC**, conexión a **MyS
 3657_Quispe_Jesus_API_MVC/
 ├── app/
 │   ├── Controllers/          # Procesan la petición y construyen la respuesta
+│   │   ├── AuthController.php       # Login / logout (sesión)
 │   │   ├── CategoriaController.php
 │   │   ├── ClienteController.php
 │   │   ├── DetallePedidoController.php
 │   │   ├── EstadoPedidoController.php
 │   │   ├── PedidoController.php
-│   │   └── ProductoController.php
+│   │   ├── ProductoController.php
+│   │   └── ViewController.php       # Renderiza las vistas
 │   ├── Models/               # Consultas SQL y acceso a datos
 │   │   ├── Categoria.php
 │   │   ├── Cliente.php
 │   │   ├── DetallePedido.php
 │   │   ├── EstadoPedido.php
 │   │   ├── Pedido.php
-│   │   └── Producto.php
+│   │   ├── Producto.php
+│   │   └── Usuario.php              # Validación del login
+│   ├── Views/                # Vistas PHP (Escenario B)
+│   │   ├── admin/            # dashboard.php · productos.php
+│   │   ├── auth/             # login.php
+│   │   ├── home/             # index.php (portada)
+│   │   ├── layouts/          # admin.php · auth.php · landing.php
+│   │   └── partials/         # admin-header.php · admin-sidebar.php
 │   └── Middleware/
+│       ├── AuthMiddleware.php       # Protege /admin
 │       └── CorsMiddleware.php
 ├── config/
 │   └── Database.php          # Conexión PDO con datos desde .env
@@ -62,14 +73,17 @@ API REST desarrollada en **PHP 8.2** con **arquitectura MVC**, conexión a **MyS
 │   ├── Response.php          # Respuestas JSON estandarizadas
 │   └── Router.php            # Registro y despacho de rutas
 ├── routes/
-│   └── api.php               # Definición de los 30 endpoints
+│   ├── api.php               # 30 endpoints REST
+│   └── web.php               # Rutas de vistas y sesión
 ├── database/
-│   └── kronoprint_db.sql     # Script de creación + datos + SP
+│   └── kronoprint_db.sql     # Script de creación + datos + SP + usuarios
 ├── docs/
-│   └── API.md                # Contrato de los 32 endpoints
+│   ├── API.md                # Contrato de los endpoints
+│   └── GUION_VIDEO.md        # Guion de sustentación
 ├── postman/
 │   └── KronoPrint_API.postman_collection.json
 ├── public/
+│   ├── assets/               # CSS y JS del panel
 │   ├── .htaccess             # Reescribe todas las peticiones a index.php
 │   └── index.php             # Punto de entrada de la aplicación
 ├── .env.example
@@ -196,7 +210,35 @@ El detalle de cada endpoint (cuerpo, parámetros, respuestas y ejemplos) está e
 
 ---
 
-## 7. Pruebas
+## 7. Interfaz web (panel administrativo)
+
+Interfaz basada en el template del curso, adaptada a KronoPrint. Las vistas están en `app/Views` y consumen la misma API REST.
+
+| Ruta | Método | Descripción | Acceso |
+|---|---|---|---|
+| `/` | GET | Portada pública | Público |
+| `/login` | GET / POST | Formulario y validación de credenciales | Público |
+| `/logout` | POST | Cierre de sesión (con token CSRF) | Sesión |
+| `/admin` | GET | Dashboard con métricas reales de la API | Protegido |
+| `/admin/productos` | GET | CRUD de productos desde el navegador | Protegido |
+
+**Usuario de demostración:** `admin@kronoprint.pe` / `KronoPrint2026` (contraseña guardada como hash bcrypt en la tabla `usuarios`).
+
+Flujo de la interfaz:
+
+```
+Vista → JavaScript (fetch) → API REST → Controlador → Modelo → MySQL → JSON → Vista
+```
+
+- El login valida con `password_verify()` y guarda el usuario en `$_SESSION['user']`; `AuthMiddleware` redirige a `/login` si no hay sesión.
+- El dashboard obtiene los conteos y el gráfico de productos por categoría desde `GET /api/productos`, `/api/categorias`, `/api/clientes` y `/api/pedidos`.
+- La vista de productos consume el mismo CRUD de la API: `GET`, `POST`, `PUT` y `DELETE`.
+
+Capturas de referencia en `docs/img/web/`.
+
+---
+
+## 8. Pruebas
 
 ### Colección Postman
 
@@ -234,7 +276,7 @@ Las capturas de solicitud y respuesta están incluidas en el informe entregado (
 
 ---
 
-## 8. Modelo de datos
+## 9. Modelo de datos
 
 | Tabla | Descripción |
 |---|---|
@@ -265,7 +307,7 @@ Reglas destacadas:
 
 ---
 
-## 9. Seguridad
+## 10. Seguridad
 
 - El archivo `.env` está en `.gitignore`; el repositorio solo incluye `.env.example`.
 - Las consultas usan sentencias preparadas con parámetros vinculados.
@@ -274,7 +316,7 @@ Reglas destacadas:
 
 ---
 
-## 10. Autor
+## 11. Autor
 
 **Jesus Quispe Mallma**
 Curso: Programación Web Básica · NRC 3657 · Periodo 2026-20
