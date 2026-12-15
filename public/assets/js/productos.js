@@ -152,11 +152,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function deleteProduct(id) {
-    if (!confirm("¿Seguro que quieres eliminar este producto?")) return;
+    if (!confirm("¿Seguro que quieres desactivar este producto?")) return;
 
     try {
       await window.App.request(`${API}/${id}`, { method: "DELETE" });
-      window.App.showAlert?.($("#productAlert"), "Producto eliminado correctamente.", "success");
+      window.App.showAlert?.($("#productAlert"), "Producto desactivado correctamente.", "success");
       await loadProducts();
     } catch (error) {
       window.App.showAlert?.($("#productAlert"), error.message, "error");

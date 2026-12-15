@@ -106,12 +106,9 @@ class ProductoController
             }
 
             $this->producto->eliminar($id);
-            Response::success(null, 'Producto eliminado correctamente');
-        } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {
-                Response::error('No se puede eliminar el producto porque está asociado a uno o más pedidos', 400);
-            }
-            Response::error('Error de base de datos al eliminar producto', 500);
+            Response::success(null, 'Producto desactivado correctamente');
+        } catch (Throwable $e) {
+            Response::error('Error interno al desactivar producto', 500);
         }
     }
 }

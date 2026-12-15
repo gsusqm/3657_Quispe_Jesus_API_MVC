@@ -29,7 +29,7 @@ Todas las peticiones y respuestas usan `Content-Type: application/json; charset=
 | 9 | GET | `/productos/{id}` | Consultar producto |
 | 10 | POST | `/productos` | Crear producto |
 | 11 | PUT | `/productos/{id}` | Actualizar producto |
-| 12 | DELETE | `/productos/{id}` | Eliminar producto |
+| 12 | DELETE | `/productos/{id}` | Baja lógica de producto |
 | 13 | GET | `/clientes` | Listar clientes |
 | 14 | GET | `/clientes/{id}` | Consultar cliente |
 | 15 | POST | `/clientes` | Crear cliente |
@@ -210,10 +210,13 @@ Errores: `400` si la categoría no existe (FK), si el precio es negativo o si fa
 
 Mismo cuerpo que el `POST`; requiere todos los campos obligatorios.
 
-### DELETE `/productos/{id}` · `200` / `400` / `404`
+### DELETE `/productos/{id}` · `200` / `404`
 
-Si el producto está referenciado en `detalle_pedidos`, devuelve `400`:
-`No se puede eliminar el producto porque está asociado a uno o más pedidos`.
+La eliminación es **lógica**: el producto pasa a `estado = 0` y deja de aparecer en los listados y consultas, pero se conserva para no romper las referencias en `detalle_pedidos`.
+
+```json
+{ "success": true, "message": "Producto desactivado correctamente", "data": null }
+```
 
 ---
 

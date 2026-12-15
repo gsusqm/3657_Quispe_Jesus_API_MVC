@@ -48,6 +48,7 @@ CREATE TABLE productos (
     descripcion  TEXT           DEFAULT NULL,
     precio       DECIMAL(10, 2) NOT NULL,
     stock        INT            NOT NULL DEFAULT 0,
+    estado       TINYINT(1)     NOT NULL DEFAULT 1,
 
     PRIMARY KEY (id_producto),
     KEY idx_productos_nombre (nombre),

@@ -75,7 +75,7 @@ Credenciales: `admin@kronoprint.pe` / `KronoPrint2026`.
 **[EN PANTALLA]** *Eliminar* → confirmar.
 
 **[DECIR]**
-> "Por último lo elimino. La vista envía un DELETE y el producto desaparece del listado."
+> "Por último lo elimino. En realidad se aplica una baja lógica: el producto cambia su estado a inactivo y desaparece del listado, pero se conserva en la base de datos para no romper los pedidos que lo referencian."
 
 ---
 

@@ -287,7 +287,7 @@ Las capturas de solicitud y respuesta están incluidas en el informe entregado (
 | Tabla | Descripción |
 |---|---|
 | `categorias` | Líneas de producto. Baja lógica mediante `estado`. |
-| `productos` | Catálogo con precio, stock y FK a categoría. |
+| `productos` | Catálogo con precio, stock y FK a categoría. Baja lógica mediante `estado`. |
 | `clientes` | Datos de contacto; correo único. |
 | `estados_pedido` | Catálogo de estados del pedido. |
 | `pedidos` | Cabecera del pedido con cliente, estado, fecha y total. |

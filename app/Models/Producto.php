@@ -16,9 +16,10 @@ class Producto
     public function obtenerTodos(): array
     {
         $sql = "
-            SELECT p.id_producto, p.id_categoria, c.nombre AS categoria, p.nombre, p.descripcion, p.precio, p.stock
+            SELECT p.id_producto, p.id_categoria, c.nombre AS categoria, p.nombre, p.descripcion, p.precio, p.stock, p.estado
             FROM productos p
             INNER JOIN categorias c ON p.id_categoria = c.id_categoria
+            WHERE p.estado = 1
             ORDER BY p.id_producto
         ";
         $stmt = $this->db->prepare($sql);
@@ -29,10 +30,10 @@ class Producto
     public function obtenerPorId(int $id): array|false
     {
         $sql = "
-            SELECT p.id_producto, p.id_categoria, c.nombre AS categoria, p.nombre, p.descripcion, p.precio, p.stock
+            SELECT p.id_producto, p.id_categoria, c.nombre AS categoria, p.nombre, p.descripcion, p.precio, p.stock, p.estado
             FROM productos p
             INNER JOIN categorias c ON p.id_categoria = c.id_categoria
-            WHERE p.id_producto = :id
+            WHERE p.id_producto = :id AND p.estado = 1
         ";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':id' => $id]);
@@ -69,7 +70,9 @@ class Producto
 
     public function eliminar(int $id): bool
     {
-        $stmt = $this->db->prepare("DELETE FROM productos WHERE id_producto = :id");
+        // Baja lógica: el producto deja de listarse pero se conserva
+        // para no romper las referencias en detalle_pedidos.
+        $stmt = $this->db->prepare("UPDATE productos SET estado = 0 WHERE id_producto = :id");
         return $stmt->execute([':id' => $id]);
     }
 }
