@@ -137,7 +137,7 @@ routes/api.php  ──► Router::dispatch() ──► Controlador
    ```bash
    mysql -u root -p < database/kronoprint_db.sql
    ```
-   O desde phpMyAdmin: *Importar* → `database/kronoprint_db.sql`.
+   O desde SQLyog: *Database → Import → Execute SQL Script*.
 
 3. **Configurar las credenciales**. Copiar `.env.example` a `.env` y ajustar:
    ```ini
