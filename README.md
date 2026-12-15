@@ -78,8 +78,7 @@ API REST desarrollada en **PHP 8.2** con **arquitectura MVC**, conexión a **MyS
 ├── database/
 │   └── kronoprint_db.sql     # Script de creación + datos + SP + usuarios
 ├── docs/
-│   ├── API.md                # Contrato de los endpoints
-│   └── GUION_VIDEO.md        # Guion de sustentación
+│   └── API.md                # Contrato de los endpoints
 ├── postman/
 │   └── KronoPrint_API.postman_collection.json
 ├── public/
