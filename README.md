@@ -237,7 +237,7 @@ Vista → JavaScript (fetch) → API REST → Controlador → Modelo → MySQL �
 
 - El login valida con `password_verify()` y guarda el usuario en `$_SESSION['user']`; `AuthMiddleware` redirige a `/login` si no hay sesión.
 - El dashboard obtiene los conteos y el gráfico de productos por categoría desde `GET /api/productos`, `/api/categorias`, `/api/clientes` y `/api/pedidos`.
-- **Productos** y **Categorías** tienen CRUD completo desde la interfaz. Clientes, estados, pedidos y detalle muestran una vista simple de módulo en desarrollo, como hoja de ruta del proyecto.
+- **Productos** y **Categorías** tienen CRUD completo desde la interfaz. Clientes, estados, pedidos y detalle muestran una vista simple de módulo en desarrollo con los endpoints ya implementados.
 - La vista de productos consume el mismo CRUD de la API: `GET`, `POST`, `PUT` y `DELETE`.
 
 Capturas de referencia en `docs/img/web/`.
