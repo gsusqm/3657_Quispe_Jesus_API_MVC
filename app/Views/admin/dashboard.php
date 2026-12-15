@@ -46,6 +46,7 @@ ob_start();
     <h3 class="font-bold">Accesos rápidos</h3>
     <div class="mt-5 space-y-3">
       <a href="<?= BASE_URL ?>/admin/productos" class="quick-link"><span>Gestionar productos</span><span>→</span></a>
+      <a href="<?= BASE_URL ?>/admin/categorias" class="quick-link"><span>Gestionar categorías</span><span>→</span></a>
       <a href="<?= BASE_URL ?>/" class="quick-link"><span>Ver portada</span><span>→</span></a>
     </div>
   </article>
