@@ -21,6 +21,23 @@ final class ViewController
         $this->view('admin/productos');
     }
 
+    public function categories(): void
+    {
+        $this->view('admin/categorias');
+    }
+
+    /**
+     * Vista común para los módulos que todavía no tienen interfaz.
+     */
+    public function underConstruction(string $moduleName, string $moduleDescription, array $moduleEndpoints = []): void
+    {
+        $this->view('admin/en-construccion', [
+            'moduleName' => $moduleName,
+            'moduleDescription' => $moduleDescription,
+            'moduleEndpoints' => $moduleEndpoints,
+        ]);
+    }
+
     private function view(string $view, array $data = []): void
     {
         extract($data, EXTR_SKIP);

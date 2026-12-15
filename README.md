@@ -58,7 +58,7 @@ API REST desarrollada en **PHP 8.2** con **arquitectura MVC**, conexión a **MyS
 │   │   ├── Producto.php
 │   │   └── Usuario.php              # Validación del login
 │   ├── Views/                # Vistas PHP (Escenario B)
-│   │   ├── admin/            # dashboard.php · productos.php
+│   │   ├── admin/            # dashboard.php · productos.php · categorias.php · en-construccion.php
 │   │   ├── auth/             # login.php
 │   │   ├── home/             # index.php (portada)
 │   │   ├── layouts/          # admin.php · auth.php · landing.php
@@ -221,6 +221,11 @@ Interfaz basada en el template del curso, adaptada a KronoPrint. Las vistas est�
 | `/logout` | POST | Cierre de sesión (con token CSRF) | Sesión |
 | `/admin` | GET | Dashboard con métricas reales de la API | Protegido |
 | `/admin/productos` | GET | CRUD de productos desde el navegador | Protegido |
+| `/admin/categorias` | GET | CRUD de categorías desde el navegador | Protegido |
+| `/admin/clientes` | GET | Vista "En desarrollo" del módulo | Protegido |
+| `/admin/estados-pedido` | GET | Vista "En desarrollo" del módulo | Protegido |
+| `/admin/pedidos` | GET | Vista "En desarrollo" del módulo | Protegido |
+| `/admin/detalle-pedidos` | GET | Vista "En desarrollo" del módulo | Protegido |
 
 **Usuario de demostración:** `admin@kronoprint.pe` / `KronoPrint2026` (contraseña guardada como hash bcrypt en la tabla `usuarios`).
 
@@ -232,6 +237,7 @@ Vista → JavaScript (fetch) → API REST → Controlador → Modelo → MySQL �
 
 - El login valida con `password_verify()` y guarda el usuario en `$_SESSION['user']`; `AuthMiddleware` redirige a `/login` si no hay sesión.
 - El dashboard obtiene los conteos y el gráfico de productos por categoría desde `GET /api/productos`, `/api/categorias`, `/api/clientes` y `/api/pedidos`.
+- **Productos** y **Categorías** tienen CRUD completo desde la interfaz. Clientes, estados, pedidos y detalle muestran una vista *En desarrollo* con los endpoints ya disponibles en la API, como hoja de ruta del proyecto.
 - La vista de productos consume el mismo CRUD de la API: `GET`, `POST`, `PUT` y `DELETE`.
 
 Capturas de referencia en `docs/img/web/`.

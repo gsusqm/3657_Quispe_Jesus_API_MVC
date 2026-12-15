@@ -11,6 +11,14 @@
   <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto p-4" aria-label="Navegación administrativa">
     <a data-admin-link href="<?= BASE_URL ?>/admin" class="admin-link"><span>▦</span><span>Dashboard</span></a>
     <a data-admin-link href="<?= BASE_URL ?>/admin/productos" class="admin-link"><span>□</span><span>Productos</span></a>
+    <a data-admin-link href="<?= BASE_URL ?>/admin/categorias" class="admin-link"><span>▤</span><span>Categorías</span></a>
+
+    <p class="px-4 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Próximamente</p>
+
+    <a data-admin-link href="<?= BASE_URL ?>/admin/clientes" class="admin-link"><span>◔</span><span>Clientes</span><span class="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-slate-300">Pronto</span></a>
+    <a data-admin-link href="<?= BASE_URL ?>/admin/estados-pedido" class="admin-link"><span>◇</span><span>Estados</span><span class="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-slate-300">Pronto</span></a>
+    <a data-admin-link href="<?= BASE_URL ?>/admin/pedidos" class="admin-link"><span>▥</span><span>Pedidos</span><span class="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-slate-300">Pronto</span></a>
+    <a data-admin-link href="<?= BASE_URL ?>/admin/detalle-pedidos" class="admin-link"><span>≡</span><span>Detalle</span><span class="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-slate-300">Pronto</span></a>
   </nav>
 
   <div class="shrink-0 border-t border-white/10 p-4">
