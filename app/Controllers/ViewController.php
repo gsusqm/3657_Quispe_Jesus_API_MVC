@@ -27,15 +27,11 @@ final class ViewController
     }
 
     /**
-     * Vista común para los módulos que todavía no tienen interfaz.
+     * Vista simple para los módulos que todavía no tienen interfaz.
      */
-    public function underConstruction(string $moduleName, string $moduleDescription, array $moduleEndpoints = []): void
+    public function underConstruction(string $moduleName): void
     {
-        $this->view('admin/en-construccion', [
-            'moduleName' => $moduleName,
-            'moduleDescription' => $moduleDescription,
-            'moduleEndpoints' => $moduleEndpoints,
-        ]);
+        $this->view('admin/en-construccion', ['moduleName' => $moduleName]);
     }
 
     private function view(string $view, array $data = []): void
